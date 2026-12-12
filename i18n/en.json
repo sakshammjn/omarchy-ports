@@ -1,7 +1,10 @@
 {
   "title": "Listening ports",
   "search": "Search by port, process, command…",
-  "count": { "one": "%1 port", "other": "%1 ports" },
+  "count": {
+    "one": "%1 port",
+    "other": "%1 ports"
+  },
   "section.dev": "Dev servers",
   "section.other": "Other",
   "tag.local": "localhost",
@@ -42,5 +45,6 @@
   "status.refused": "Refusing to signal that process",
   "status.failed": "Could not signal pid %1: %2",
   "status.copied": "Copied port %1",
-  "status.noPid": "No pid to act on: run `sudo ss -tlnp` to see what owns :%1"
+  "status.noPid": "No pid to act on: run `sudo ss -tlnp` to see what owns :%1",
+  "tooltip": "Listening ports"
 }

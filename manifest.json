@@ -7,9 +7,18 @@
   "license": "MIT",
   "description": "A keyboard-driven popup that shows what is listening on localhost and lets you stop it. Summon with: omarchy-shell shell toggle saksham.ports",
   "kinds": [
-    "overlay"
+    "overlay",
+    "bar-widget"
   ],
   "entryPoints": {
-    "overlay": "Ports.qml"
+    "overlay": "Ports.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Ports",
+    "description": "Shows what is listening on localhost and lets you stop it",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "tray"
   }
 }

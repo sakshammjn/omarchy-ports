@@ -12,7 +12,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEST="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/$ID"
 BINDINGS="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/bindings.lua"
 BIND_LINE='o.bind("SUPER + ALT + P", "Ports", { panel = "saksham.ports" })'
-FILES=(manifest.json Ports.qml Model.js ports.py i18n LICENSE README.md)
+FILES=(manifest.json Ports.qml BarWidget.qml Model.js ports.py i18n LICENSE README.md)
 
 mode=link bind=false uninstall=false
 for arg in "$@"; do

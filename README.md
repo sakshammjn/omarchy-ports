@@ -49,6 +49,15 @@ Typical uses: "what is already on :3000?", "why is my dev server still running?"
 
 Plain `j` and `k` are not bound, because typing filters the list and `k` is a letter in `kafka`, `vk` and `k8s`. Navigation uses `Ctrl+J` / `Ctrl+K` and the arrows.
 
+## Bar button
+
+A small network icon sits in the bar's **tray** drawer (next to the other tray items, beside the battery's group). Click it to open the popup. Installing puts it there by default. To move it:
+
+```bash
+omarchy bar move saksham.ports --section right      # onto the bar itself
+omarchy bar move saksham.ports --section tray       # back into the tray
+```
+
 ## Keybind
 
 **`SUPER + ALT + P`** toggles the popup. It was free in the default Omarchy bindings. The line, in `~/.config/hypr/bindings.lua`:
@@ -90,6 +99,7 @@ Then add the keybind line above to `~/.config/hypr/bindings.lua`.
 ## How it works
 
 - `Ports.qml` is an Omarchy *overlay* plugin (the same kind as the emoji picker). It only draws and handles keys.
+- `BarWidget.qml` is the bar/tray button. It only summons the overlay.
 - `ports.py scan` runs `ss -tlnpH` with a fixed argument list, parses it defensively (malformed lines are skipped), and reads `/proc/<pid>` for the command line, owner and start time. It prints JSON.
 - `ports.py kill <pid> <start> <TERM|KILL>` re-reads the process's start time first, and refuses if it no longer matches what you saw. A PID reused between the refresh and your keypress is never hit. It also refuses PID 1 and any other signal.
 - Nothing from `ss` or `/proc` is ever passed to a shell, and every displayed string is rendered as plain text.
