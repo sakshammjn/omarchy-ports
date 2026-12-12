@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.png
+!docs/*.png
+.qmlls.ini
+.DS_Store
+*.swp
