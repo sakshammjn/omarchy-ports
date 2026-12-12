@@ -4,9 +4,7 @@
 
 A keyboard-driven popup for the [Omarchy](https://omarchy.org) shell that shows what is listening on your machine and lets you stop it. It takes its colors, font and motion from the live Omarchy theme.
 
-> **Screenshot:** _placeholder. Add one at `docs/screenshot.png` and link it here._
->
-> `![Ports](docs/screenshot.png)`
+![Ports popup listing dev servers and other listeners, themed with the live Omarchy theme](docs/screenshot.png)
 
 ## What it does
 
