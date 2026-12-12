@@ -545,17 +545,20 @@ Item {
               radius: root.cornerRadius
               color: current ? root.selectedBackground : "transparent"
 
-              RowLayout {
+              // Fixed-width columns pinned with anchors, so the port, address and
+              // uptime line up on every row however long the command line is.
+              Item {
                 anchors.fill: parent
                 anchors.leftMargin: Style.spacing.rowPaddingX
                 anchors.rightMargin: Style.spacing.rowPaddingX
-                spacing: Style.spacing.xxl
 
                 // Port
                 Text {
+                  id: portCol
                   textFormat: Text.PlainText
-                  Layout.preferredWidth: Style.space(78)
-                  Layout.alignment: Qt.AlignVCenter
+                  anchors.left: parent.left
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: Style.space(78)
                   text: ":" + del.modelData.port
                   color: del.fg
                   font.family: root.fontFamily
@@ -566,8 +569,11 @@ Item {
 
                 // Process: name, kind, pid, then the full command line
                 ColumnLayout {
-                  Layout.fillWidth: true
-                  Layout.alignment: Qt.AlignVCenter
+                  anchors.left: portCol.right
+                  anchors.leftMargin: Style.spacing.xxl
+                  anchors.right: bindCol.left
+                  anchors.rightMargin: Style.spacing.xxl
+                  anchors.verticalCenter: parent.verticalCenter
                   spacing: Style.space(2)
 
                   RowLayout {
@@ -619,8 +625,11 @@ Item {
 
                 // Where it is reachable from
                 ColumnLayout {
-                  Layout.preferredWidth: Style.space(150)
-                  Layout.alignment: Qt.AlignVCenter
+                  id: bindCol
+                  anchors.right: ageCol.left
+                  anchors.rightMargin: Style.spacing.xxl
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: Style.space(150)
                   spacing: Style.space(2)
 
                   Tag {
@@ -641,9 +650,11 @@ Item {
 
                 // Running for
                 Text {
+                  id: ageCol
                   textFormat: Text.PlainText
-                  Layout.preferredWidth: Style.space(64)
-                  Layout.alignment: Qt.AlignVCenter
+                  anchors.right: parent.right
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: Style.space(64)
                   horizontalAlignment: Text.AlignRight
                   text: Model.formatElapsed(root.elapsedByKey[del.modelData.key], {
                     s: strings.t("age.s"), m: strings.t("age.m"), h: strings.t("age.h"), d: strings.t("age.d")
