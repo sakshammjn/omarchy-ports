@@ -51,11 +51,11 @@ Plain `j` and `k` are not bound, because typing filters the list and `k` is a le
 
 ## Bar button
 
-A small network icon sits in the bar's **tray** drawer (next to the other tray items, beside the battery's group). Click it to open the popup. Installing puts it there by default. To move it:
+A small network icon sits on the bar, on the right next to the Power/battery icon. Click it to open the popup. Installing puts it there by default. To move it:
 
 ```bash
-omarchy bar move saksham.ports --section right      # onto the bar itself
-omarchy bar move saksham.ports --section tray       # back into the tray
+omarchy bar move saksham.ports --section tray    # into the tray drawer
+omarchy bar move saksham.ports --section right   # back onto the bar
 ```
 
 ## Keybind
