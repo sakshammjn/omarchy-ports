@@ -1,5 +1,7 @@
 # Ports
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Omarchy plugin](https://img.shields.io/badge/Omarchy-shell%20plugin-informational)
+
 A keyboard-driven popup for the [Omarchy](https://omarchy.org) shell that shows what is listening on your machine and lets you stop it. It takes its colors, font and motion from the live Omarchy theme.
 
 > **Screenshot:** _placeholder. Add one at `docs/screenshot.png` and link it here._
@@ -17,6 +19,19 @@ A keyboard-driven popup for the [Omarchy](https://omarchy.org) shell that shows 
 - Stops a process with **SIGTERM** (Enter) or **SIGKILL** (Shift+K), always after a confirmation. System and root-owned processes get an extra warning.
 - Sockets owned by other users are shown with a **needs root** hint instead of failing.
 - Shows an empty state when nothing is listening.
+
+## Usage
+
+1. Press **`SUPER + ALT + P`**. The popup opens over your desktop, listing everything that is listening, dev servers first.
+2. Start typing to narrow it down: `3000`, `vite`, `postgres`, `exposed`, or several words together (`node 5173`).
+3. Move with the arrow keys (or `Ctrl+J` / `Ctrl+K`).
+4. Press **Enter** to stop the selected process. A confirmation appears naming the process, PID and port. Press **Enter** or **y** to send SIGTERM, **Esc** or **n** to cancel.
+   - If it ignores SIGTERM, select it again and press **Shift+K** to force kill it.
+   - System and root-owned processes show a red warning in the confirmation.
+5. `Ctrl+O` opens the port in your browser, `Ctrl+C` copies the port number.
+6. **Esc** clears the filter, then closes the popup.
+
+Typical uses: "what is already on :3000?", "why is my dev server still running?", "is this service exposed to my network or only to localhost?".
 
 ## Keys
 
@@ -58,7 +73,7 @@ All of these ship with Omarchy.
 ## Install
 
 ```bash
-git clone <this repo> ~/omarchy-ports
+git clone https://github.com/sakshammjn/omarchy-ports ~/omarchy-ports
 cd ~/omarchy-ports
 ./install.sh --bind        # symlink into ~/.config/omarchy/plugins/, enable, add the keybind
 ```
@@ -92,6 +107,18 @@ python3 -I -m unittest discover -s tests   # scanner, parser, kill safety
 node --test tests/                         # filtering, ordering, selection
 omarchy plugin validate .
 ```
+
+## Troubleshooting
+
+- **Nothing happens on the keybind.** Check `omarchy plugin list | grep ports` shows it enabled, and run `omarchy-shell shell toggle saksham.ports` by hand. After editing `bindings.lua`, run `hyprctl reload`. In Lua binds modifiers are joined with `+`: `SUPER + ALT + P`.
+- **A port shows "Owner hidden / needs root".** It belongs to another user, so `ss` can't name the process without root. Run `sudo ss -tlnp` to see it.
+- **"Not allowed" when stopping something.** You don't own that process. Use `sudo kill <pid>` from a terminal if you really mean it.
+- **A process is still listed after SIGTERM.** It may be shutting down or ignoring the signal. Use `Shift+K`.
+- **Plugin changed but the popup looks old.** Run `omarchy-shell shell reloadPlugins`.
+
+## Contributing
+
+Issues and pull requests are welcome. Please run both test suites and `omarchy plugin validate .` before opening a PR, and keep commits small.
 
 ## License
 
