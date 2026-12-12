@@ -1,0 +1,98 @@
+# Ports
+
+A keyboard-driven popup for the [Omarchy](https://omarchy.org) shell that shows what is listening on your machine and lets you stop it. It takes its colors, font and motion from the live Omarchy theme.
+
+> **Screenshot:** _placeholder. Add one at `docs/screenshot.png` and link it here._
+>
+> `![Ports](docs/screenshot.png)`
+
+## What it does
+
+- Lists every listening TCP port (from `ss -tlnpH`).
+- For each one: port, bind address, process name, PID, full command line, and how long it has been running.
+- Tags each as **localhost** (loopback only) or **exposed** (reachable beyond this machine, e.g. `0.0.0.0`).
+- Puts common dev servers first under *Dev servers* and labels them: `node`, `vite`, `python`, `docker`, `postgres`, plus `redis`, `mysql`, `web` (nginx/caddy/apache), `ruby` and `php`.
+- Filters as you type. Every word has to match somewhere in the row (port, name, command, kind, address, `exposed`/`local`).
+- Auto-refreshes every 2 seconds while open. The cursor stays on the same process.
+- Stops a process with **SIGTERM** (Enter) or **SIGKILL** (Shift+K), always after a confirmation. System and root-owned processes get an extra warning.
+- Sockets owned by other users are shown with a **needs root** hint instead of failing.
+- Shows an empty state when nothing is listening.
+
+## Keys
+
+| Key | Action |
+| --- | --- |
+| type | filter |
+| `↑` `↓`, `Ctrl+J` `Ctrl+K`, `Ctrl+N` `Ctrl+P` | move the selection |
+| `PgUp` `PgDn` `Home` `End` | jump |
+| `Enter` | stop the selected process (SIGTERM), after confirming |
+| `Shift+K` | force kill (SIGKILL), after confirming |
+| `Enter` / `y`, `Esc` / `n` | answer the confirmation |
+| `Ctrl+O` | open `http://localhost:<port>` in the default browser |
+| `Ctrl+C` | copy the port number |
+| `Esc` | clear the filter, then close |
+
+Plain `j` and `k` are not bound, because typing filters the list and `k` is a letter in `kafka`, `vk` and `k8s`. Navigation uses `Ctrl+J` / `Ctrl+K` and the arrows.
+
+## Keybind
+
+**`SUPER + ALT + P`** toggles the popup. It was free in the default Omarchy bindings. The line, in `~/.config/hypr/bindings.lua`:
+
+```lua
+o.bind("SUPER + ALT + P", "Ports", { panel = "saksham.ports" })
+```
+
+Without a keybind: `omarchy-shell shell toggle saksham.ports`.
+
+## Dependencies
+
+All of these ship with Omarchy.
+
+- Omarchy with the shell plugin system (Quickshell)
+- `python3` (scanning, `/proc` reading, signalling)
+- `ss` (iproute2)
+- `wl-copy` (wl-clipboard), for `Ctrl+C`
+- `xdg-open`, for `Ctrl+O`
+- Optional, for the tests: `node`
+
+## Install
+
+```bash
+git clone <this repo> ~/omarchy-ports
+cd ~/omarchy-ports
+./install.sh --bind        # symlink into ~/.config/omarchy/plugins/, enable, add the keybind
+```
+
+Options: `--copy` copies the files instead of linking; `--uninstall` removes the plugin. By hand:
+
+```bash
+ln -s "$PWD" ~/.config/omarchy/plugins/saksham.ports   # or: cp -r
+omarchy plugin enable saksham.ports
+```
+
+Then add the keybind line above to `~/.config/hypr/bindings.lua`.
+
+## How it works
+
+- `Ports.qml` is an Omarchy *overlay* plugin (the same kind as the emoji picker). It only draws and handles keys.
+- `ports.py scan` runs `ss -tlnpH` with a fixed argument list, parses it defensively (malformed lines are skipped), and reads `/proc/<pid>` for the command line, owner and start time. It prints JSON.
+- `ports.py kill <pid> <start> <TERM|KILL>` re-reads the process's start time first, and refuses if it no longer matches what you saw. A PID reused between the refresh and your keypress is never hit. It also refuses PID 1 and any other signal.
+- Nothing from `ss` or `/proc` is ever passed to a shell, and every displayed string is rendered as plain text.
+- The refresh timer only runs while the popup is open.
+
+## Limits
+
+- Without root, `ss` cannot say which process owns a socket belonging to another user. Those rows show **needs root**, with a hint to run `sudo ss -tlnp`. Processes you can see but do not own can be listed but not signalled; you get a message instead of a crash.
+- TCP listeners only. UDP and Unix sockets are not shown.
+
+## Development
+
+```bash
+python3 -I -m unittest discover -s tests   # scanner, parser, kill safety
+node --test tests/                         # filtering, ordering, selection
+omarchy plugin validate .
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
