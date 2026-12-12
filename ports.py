@@ -12,6 +12,7 @@ and the signal goes out through os.kill.
 
 import json
 import os
+import pwd
 import re
 import subprocess
 import sys
@@ -107,9 +108,15 @@ def read_proc(pid, uptime, clk_tck, proc_root="/proc"):
     except OSError:
         cmdline, argv0 = "", ""
 
+    try:
+        user = pwd.getpwuid(uid).pw_name
+    except KeyError:
+        user = str(uid)
+
     elapsed = max(0, int(uptime - start_ticks / clk_tck))
     return {
         "uid": uid,
+        "user": user,
         "comm": comm,
         "argv0": argv0,
         "cmdline": cmdline,
@@ -182,6 +189,7 @@ def build_rows(sockets, details, self_uid):
         name = (info and (info["comm"] or info["argv0"])) or row["ssName"]
         cmdline = info["cmdline"] if info else ""
         uid = info["uid"] if info else -1
+        user = info.get("user", str(uid)) if info else ""
         rows.append({
             "port": port,
             "pid": pid,
@@ -191,6 +199,7 @@ def build_rows(sockets, details, self_uid):
             "name": name,
             "cmdline": cmdline,
             "uid": uid,
+            "user": user,
             "mine": uid == self_uid,
             "system": bool(info) and (uid == 0 or uid < 1000 or pid == 1),
             "needsRoot": pid == 0 or (info is not None and uid != self_uid),

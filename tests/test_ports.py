@@ -93,6 +93,7 @@ class RealProc(unittest.TestCase):
         info = ports.read_proc(os.getpid(), uptime, os.sysconf("SC_CLK_TCK"))
         self.assertIsNotNone(info)
         self.assertEqual(info["uid"], os.getuid())
+        self.assertTrue(info["user"])
         self.assertIn("python", info["cmdline"].lower() + info["comm"].lower())
         self.assertGreaterEqual(info["elapsed"], 0)
 
